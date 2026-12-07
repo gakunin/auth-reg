@@ -34,10 +34,18 @@ nav:
     - OTP device:
       - Microsoft Authenticator: authenticator/ms_authenticator.md
       - Google Authenticator: authenticator/g_authenticator.md
+      - Authenticator.cc: authenticator/authenticator_cc.md
+      - WinAuth: authenticator/winauth.md
+      - OTPManager: authenticator/stickybit_otp_manager.md
     - Cryptographic Device:
       - FIDO-Certified Authenticator: authenticator/fido.md
     - Cryptographic Software:
       - UPKI Digital Certificate Issuing Service, Client Certificate: authenticator/upki_clientcert.md
+    - Out-of-Band Device:
+      - tiqr: authenticator/tiqr.md
+    - Password Manager:
+      - Apple Password Manager: authenticator/apple_password_manager.md
+      - Google Password Manager: authenticator/google_password_manager.md
   - Risk Assessment for Authenticator Operation: risk_assesment.md
   - What is the Authenticator Registry?: about.md
   - Relevant information:
