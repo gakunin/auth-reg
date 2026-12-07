@@ -23,7 +23,7 @@ hide:
 
 ## List of Registered Authenticators
 
-〇: Required factor / △: Select one of these
+〇: Factor used / △: One of these is used
 
 | Authenticator Name or Compliance Standard | Authenticator Version | Providers | Authenticator Types | Authenticator Category | Factors |  |  | Approval Date | GakuNin Review Standards | Update Date |
 |----|----|----|----|----|----|----|----|----|----|----|
