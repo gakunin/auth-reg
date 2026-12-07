@@ -23,14 +23,16 @@ hide:
 
 ## List of Registered Authenticators
 
+〇: Required factor / △: Select one of these
+
 | Authenticator Name or Compliance Standard | Authenticator Version | Providers | Authenticator Types | Authenticator Category | Factors |  |  | Approval Date | GakuNin Review Standards | Update Date |
 |----|----|----|----|----|----|----|----|----|----|----|
 |  |  |  |  |  | Possession | Biometric | Knowledge |  |  |  |
 | [Google Authenticator](authenticator/g_authenticator.md) | 6.0 | Google | Single-Factor OTP Device | Single-Factor | 〇 |  |  | 2024/2/29 | Ver.1.0 | 2024/4/1 |
 | [Microsoft Authenticator](authenticator/ms_authenticator.md) | 6.2312.8150 | Microsoft | Single-Factor OTP Device | Single-Factor | 〇 |  |  | 2024/2/29 | Ver.1.0 | 2024/4/1 |
-| [FIDO(FIDO2)](authenticator/fido.md) | 1.2 Proposed Standard | Authenticator manufacturers that design and manufacture based on the specifications of the FIDO Alliance | Multi-Factor Cryptographic Device | Multi-Factor | 〇 | □ | □ | 2024/2/29 | Ver.1.0 | 2024/4/1 |
+| [FIDO(FIDO2)](authenticator/fido.md) | 1.2 Proposed Standard | Authenticator manufacturers that design and manufacture based on the specifications of the FIDO Alliance | Multi-Factor Cryptographic Device | Multi-Factor | 〇 | △ | △ | 2024/2/29 | Ver.1.0 | 2024/4/1 |
 | [FIDO(CTAP1(U2F))](authenticator/fido.md) | 1.2 Proposed Standard | Authenticator manufacturers that design and manufacture based on the specifications of the FIDO Alliance | Single-Factor Cryptographic Device | Single-Factor | 〇 |  |  | 2024/2/29 | Ver.1.0 | 2024/4/1 |
-| [FIDO(UAF)](authenticator/fido.md) | 1.2 Proposed Standard | Authenticator manufacturers that design and manufacture based on the specifications of the FIDO Alliance | Multi-Factor Cryptographic Device | Multi-Factor | 〇 | □ | □ | 2024/2/29 | Ver.1.0 | 2024/4/1 |
+| [FIDO(UAF)](authenticator/fido.md) | 1.2 Proposed Standard | Authenticator manufacturers that design and manufacture based on the specifications of the FIDO Alliance | Multi-Factor Cryptographic Device | Multi-Factor | 〇 | △ | △ | 2024/2/29 | Ver.1.0 | 2024/4/1 |
 | [UPKI Digital Certificate Issuing Service: Client Certificate](authenticator/upki_clientcert.md) | Compliant with the specification changes on 2023-12-14 | SECOM Trust Systems Co., Ltd. | Single-Factor Cryptographic Software | Single-Factor | 〇 |  |  | 2024/3/29 | Ver.1.0 | 2024/4/1 |
 | [tiqr](authenticator/tiqr.md) | iOS(3.3.2), Android(4.1.1) | SURF B.V. | Out-of-Band Device | Single-Factor | 〇 |  |  | 2025/3/31 | Ver.1.0 | 2025/3/31 |
 | [Authenticator](authenticator/authenticator_cc.md) | 8.0.1 | mymindstorm, Sneezry | Single-Factor OTP Device | Single-Factor | 〇 |  |  | 2025/3/31 | Ver.1.0 | 2025/3/31 |
@@ -38,5 +40,3 @@ hide:
 | [Apple Password Manager](authenticator/apple_password_manager.md) | As of 2026/3/5 | Apple Inc. | Memorized Secret / Multi-Factor Cryptographic Software / Single-Factor OTP Device | Password Manager | 〇 | 〇 | 〇 | 2026/3/31 | Ver.1.0 | 2026/3/31 |
 | [Google Password Manager](authenticator/google_password_manager.md) | As of 2026/3/5 | Google LLC | Memorized Secret / Multi-Factor Cryptographic Software | Password Manager | 〇 | 〇 | 〇 | 2026/3/31 | Ver.1.0 | 2026/3/31 |
 | [OTPManager](authenticator/stickybit_otp_manager.md) | 1.0.7(iOS), 2.1.9(macOS) | Sticky Bit (Carlos de Boer Ver Voorn) | Single-Factor OTP Device | Single-Factor | 〇 |  |  | 2026/6/1 | Ver.1.0 | 2026/6/1 |
-
-For '□', select one of the options.
