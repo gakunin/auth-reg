@@ -64,7 +64,7 @@ When verification is complete, the authenticator's response appears in the respo
 
 Click the JSONダウンロード (Download JSON) link (③) to save the contents of the response field as a file.
 
-Click オプション指定 (Options) (④) to specify the parameters of the request sent to the authenticator. Enter values in the parameter fields (⑤), and then click the 認証 button. In the current version, changes to the `rpid` field are not applied to the authentication request.
+Click オプション指定 (Options) (④) to specify the parameters of the request sent to the authenticator. Enter values in the parameter fields (⑤), and then click the 認証 button.
 
 ![Authentication options](../img/webauthn-rc/get-options.png){ width="800" }
 
