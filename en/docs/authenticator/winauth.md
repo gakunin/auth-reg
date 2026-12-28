@@ -2,7 +2,14 @@
 
 #### Updated on:
 
-2025/02/21
+2026/12/28
+
+#### Notes on Use
+
+- WinAuth is no longer being developed. Its official repository became read-only in January 2019, and no new version has been released since October 2017.
+- If a vulnerability is found in the future, a fixed version is not expected to be provided. If you are considering adopting WinAuth, please also consider other authenticators that are still being updated.
+- If you already use WinAuth, please keep checking for vulnerability information and consider moving to another authenticator as necessary.
+- The assessment results on this page apply to version 3.5.1, the version assessed. Forks and other derivative versions are not covered.
 
 ## 1.Authenticator Name or Compliance Standard
 
