@@ -44,6 +44,8 @@ nav:
   - 関連情報:
     - 資料:
       - NIST SP 800-63Bsup1 和訳: material/nist_sp_800_63b_sup1.md
+    - ツール:
+      - WebAuthnレスポンスチェッカー: tool/webauthn_rc.md
   - お問い合わせ: opt.md
 
 extra:
