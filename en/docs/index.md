@@ -3,8 +3,10 @@ hide:
   - navigation
 ---
 
-# Updates (Last updated: 2026-11-30)
+# Updates (Last updated: 2026-12-28)
 
+- Added the following to the tools under Relevant information (2026-12-28):
+    - [WebAuthn Response Checker](tool/webauthn_rc.md)
 - Added the following to the list of registered authenticators (2026-11-30):
     - Apple Password Manager
     - Google Password Manager

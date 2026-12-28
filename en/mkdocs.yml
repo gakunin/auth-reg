@@ -51,6 +51,8 @@ nav:
   - Relevant information:
     - Resources:
       - NIST SP 800-63Bsup1 Japanese Translation: material/nist_sp_800_63b_sup1.md
+    - Tools:
+      - WebAuthn Response Checker: tool/webauthn_rc.md
   - Contact Us: opt.md
 extra:
   homepage: https://level2.gakunin.jp/
