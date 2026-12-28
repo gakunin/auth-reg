@@ -22,3 +22,4 @@ npm run build
 - `config.yml`、`LICENSES.txt`、`index.html` は `public/` にあります。
 - ライブラリを追加・変更したときは、`public/LICENSES.txt` も更新してください。
 - `config.yml` の初期値を変えるときは、読み込めない場合の予備である `src/config.js` の初期値も揃えてください。
+- `package.json` の `overrides` は、`@vue/cli-service` が古い版を指定しているライブラリを、脆弱性の修正版に上げるためのものです。`@vue/cli-service` が対応したら削除できます。
