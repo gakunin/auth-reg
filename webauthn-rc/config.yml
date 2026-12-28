@@ -1,0 +1,32 @@
+sendResponse:
+  enabled: false
+defaults:
+  create:
+    rpName: WebAuthn Response Checker[Gakunin]
+    rpIcon: ""
+    userName: ""
+    userIcon: ""
+    userDisplayName: ""
+    pubKeyCredParams:
+      -
+        type: public-key
+        alg: -7
+      -
+        type: public-key
+        alg: -257
+    authenticatorSelectionAuthenticatorAttachment: ""
+    authenticatorSelectionRequireResidentKey: null
+    authenticatorSelectionResidentKey: preferred
+    authenticatorSelectionUserVerification: preferred
+    attestation: direct
+    attestationFormats: []
+    timeout: 60000
+    excludeCredentials: []
+    hints: []
+    extensions: "{\"credProps\":true}"
+  get:
+    isConditionalUIEnabled: false
+    allowCredentials: []
+    timeout: 60000
+    userVerification: preferred
+    hints: []
