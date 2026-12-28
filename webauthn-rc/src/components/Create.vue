@@ -2,7 +2,7 @@
   <div class="container is-size-9">
     <div class="mt-3 mb-5">
       <label>
-        ※ ユーザ名を入力し、パスキーを登録ボタンをクリックするとことでWebAuthnにおける登録レスポンスを確認できます。
+        ※ ユーザ名を入力し、パスキーを登録ボタンをクリックすることでWebAuthnにおける登録レスポンスを確認できます。
       </label>
     </div>
     <div class="rows">
@@ -141,8 +141,8 @@
             <label class="label is-small">pubKeyCredParams[]</label>
             <div
               class="field box"
-              v-for="pubKeyCredParam in reqPubKeyCredParams"
-              v-bind:key="pubKeyCredParam.alg"
+              v-for="(pubKeyCredParam, index) in reqPubKeyCredParams"
+              v-bind:key="index"
             >
               <div class="columns">
                 <div class="column">
@@ -251,10 +251,10 @@
                 <label class="checkbox">
                   <input
                     type="checkbox"
-                    value="apple-anonymous"
+                    value="apple"
                     v-model="reqAttestationFormats"
                   />
-                  apple-anonymous
+                  apple
                 </label>
                 <label class="checkbox">
                   <input
@@ -268,7 +268,7 @@
             </div>
             <div class="field">
               <label class="label is-small"
-                >authenticatorSelection.authenticationAttachment</label
+                >authenticatorSelection.authenticatorAttachment</label
               >
               <div class="control">
                 <input
@@ -284,12 +284,13 @@
                 >authenticatorSelection.requireResidentKey</label
               >
               <div class="control">
-                <input
-                  class="input is-small"
-                  type="text"
-                  placeholder="true"
-                  v-model="reqauthenticatorSelectionRequireResidentKey"
-                />
+                <div class="select is-small">
+                  <select v-model="reqauthenticatorSelectionRequireResidentKey">
+                    <option :value="null">未指定</option>
+                    <option :value="true">true</option>
+                    <option :value="false">false</option>
+                  </select>
+                </div>
               </div>
             </div>
             <div class="field">
@@ -321,8 +322,8 @@
             <label class="label is-small">excludeCredentials[]</label>
             <div
               class="field box"
-              v-for="excludeCredential in reqExcludeCredentials"
-              v-bind:key="excludeCredential.id"
+              v-for="(excludeCredential, index) in reqExcludeCredentials"
+              v-bind:key="index"
             >
               <div class="columns">
                 <div class="column">
@@ -417,7 +418,7 @@
                       class="input is-small"
                       type="text"
                       placeholder="challenge"
-                      v-model="this.reqChallenge"
+                      v-model="reqChallenge"
                     />
                   </div>
                 </div>
@@ -516,6 +517,7 @@
 <script>
 import Config from '@/config.js';
 import Dialog from './Dialog.vue';
+import { parseHex, parseInteger, parseJsonObject, parseOptionalBoolean } from '@/validate.js';
 
 const config = await Config.load();
 const defaults = config.defaults;
@@ -538,7 +540,10 @@ export default {
       reqUserDisplayName: defaults.create.userDisplayName,
       reqPubKeyCredParams: defaults.create.pubKeyCredParams,
       reqauthenticatorSelectionAuthenticationAttachment: defaults.create.authenticatorSelectionAuthenticatorAttachment,
-      reqauthenticatorSelectionRequireResidentKey: defaults.create.authenticatorSelectionRequireResidentKey,
+      reqauthenticatorSelectionRequireResidentKey: parseOptionalBoolean(
+        "authenticatorSelection.requireResidentKey",
+        defaults.create.authenticatorSelectionRequireResidentKey
+      ),
       reqauthenticatorSelectionResidentKey: defaults.create.authenticatorSelectionResidentKey,
       reqauthenticatorSelectionUserVerification: defaults.create.authenticatorSelectionUserVerification,
       reqAttestation: defaults.create.attestation,
@@ -558,67 +563,6 @@ export default {
     };
   },
   computed: {
-    buildCreateRequest: function() {
-      let request = {};
-      request.publicKey = {};
-      request.publicKey.rp = {};
-      request.publicKey.rp.name = this.reqRpName;
-      request.publicKey.rp.id = this.reqRpid;
-      request.publicKey.rp.icon = this.reqRpIcon;
-      request.publicKey.user = {};
-      request.publicKey.user.id = Buffer.from(this.reqUserId, "hex");
-      request.publicKey.user.name = this.reqUserName;
-      request.publicKey.user.icon = this.reqUserIcon;
-      request.publicKey.user.displayName = this.reqUserDisplayName;
-      request.publicKey.pubKeyCredParams = [...this.reqPubKeyCredParams];
-      request.publicKey.authenticatorSelection = {};
-      if (this.reqauthenticatorSelectionAuthenticationAttachment) {
-        request.publicKey.authenticatorSelection.authenticatorAttachment = this.reqauthenticatorSelectionAuthenticationAttachment;
-      }
-      if (this.reqauthenticatorSelectionRequireResidentKey) {
-        request.publicKey.authenticatorSelection.requireResidentKey = this.reqauthenticatorSelectionRequireResidentKey;
-      }
-      if (this.reqauthenticatorSelectionResidentKey) {
-        request.publicKey.authenticatorSelection.residentKey = this.reqauthenticatorSelectionResidentKey;
-      }
-      if (this.reqauthenticatorSelectionUserVerification) {
-        request.publicKey.authenticatorSelection.userVerification = this.reqauthenticatorSelectionUserVerification;
-      }
-      if (this.reqauthenticatorSelectionUserVerification) {
-        request.publicKey.authenticatorSelection.userVerification = this.reqauthenticatorSelectionUserVerification;
-      }
-      request.publicKey.attestation = this.reqAttestation;
-      if(this.reqAttestationFormats.length > 0) {
-        request.publicKey.attestationFormats = [...this.reqAttestationFormats];
-      }
-      request.publicKey.timeout = this.reqTimeout;
-      request.publicKey.challenge = Buffer.from(this.reqChallenge, "hex");
-
-      request.publicKey.excludeCredentials = [];
-      for (let i = 0; i < this.reqExcludeCredentials.length; i++) {
-        let exist = false;
-        let excludeCredential = this.reqExcludeCredentials[i];
-        let credentials = {};
-        if (excludeCredential.id) {
-          credentials.id = Buffer.from(excludeCredential.id, "hex");
-          exist = true;
-        }
-        if (excludeCredential.type) {
-          credentials.type = excludeCredential.type;
-          exist = true;
-        }
-        if (exist) {
-          request.publicKey.excludeCredentials.push(credentials);
-        }
-      }
-      if(this.reqHints.length > 0) {
-        request.publicKey.hints = [...this.reqHints];
-      }
-      if(this.reqExtensions.length != 0) {
-        request.publicKey.extensions = JSON.parse(this.reqExtensions);
-      }
-      return request;
-    },
     createResponseView: function() {
       // refference https://medium.com/@herrjemand/verifying-fido2-responses-4691288c8770
       let result = {};
@@ -647,8 +591,7 @@ export default {
         let buffer = attestationObject.authData;
         let rpIdHash = buffer.slice(0, 32);
         buffer = buffer.slice(32);
-        result.authData = {};
-        result.rpidHash = rpIdHash.toString("hex");
+        result.rpIdHash = rpIdHash.toString("hex");
 
         /* Flags */
         let flagsBuffer = buffer.slice(0, 1);
@@ -725,6 +668,73 @@ export default {
     }
   },
   methods: {
+    buildCreateRequest() {
+      let request = {};
+      request.publicKey = {};
+      request.publicKey.rp = {};
+      request.publicKey.rp.name = this.reqRpName;
+      request.publicKey.rp.id = this.reqRpid;
+      request.publicKey.rp.icon = this.reqRpIcon;
+      request.publicKey.user = {};
+      request.publicKey.user.id = parseHex("user.id", this.reqUserId, { required: true });
+      request.publicKey.user.name = this.reqUserName;
+      request.publicKey.user.icon = this.reqUserIcon;
+      request.publicKey.user.displayName = this.reqUserDisplayName;
+      request.publicKey.pubKeyCredParams = this.reqPubKeyCredParams.map(param => ({
+        type: param.type,
+        alg: parseInteger("pubKeyCredParams の alg", param.alg)
+      }));
+      request.publicKey.authenticatorSelection = {};
+      if (this.reqauthenticatorSelectionAuthenticationAttachment) {
+        request.publicKey.authenticatorSelection.authenticatorAttachment = this.reqauthenticatorSelectionAuthenticationAttachment;
+      }
+      if (this.reqauthenticatorSelectionRequireResidentKey !== null) {
+        request.publicKey.authenticatorSelection.requireResidentKey = this.reqauthenticatorSelectionRequireResidentKey;
+      }
+      if (this.reqauthenticatorSelectionResidentKey) {
+        request.publicKey.authenticatorSelection.residentKey = this.reqauthenticatorSelectionResidentKey;
+      }
+      if (this.reqauthenticatorSelectionUserVerification) {
+        request.publicKey.authenticatorSelection.userVerification = this.reqauthenticatorSelectionUserVerification;
+      }
+      request.publicKey.attestation = this.reqAttestation;
+      if(this.reqAttestationFormats.length > 0) {
+        request.publicKey.attestationFormats = [...this.reqAttestationFormats];
+      }
+      if (this.reqTimeout !== "" && this.reqTimeout !== null) {
+        request.publicKey.timeout = parseInteger("timeout", this.reqTimeout);
+      }
+      request.publicKey.challenge = parseHex("challenge", this.reqChallenge);
+
+      request.publicKey.excludeCredentials = [];
+      for (let i = 0; i < this.reqExcludeCredentials.length; i++) {
+        let exist = false;
+        let excludeCredential = this.reqExcludeCredentials[i];
+        let credentials = {};
+        if (excludeCredential.id) {
+          credentials.id = parseHex("excludeCredentials の id", excludeCredential.id);
+          exist = true;
+        }
+        if (excludeCredential.type) {
+          credentials.type = excludeCredential.type;
+          exist = true;
+        }
+        if (excludeCredential.transports?.length > 0) {
+          credentials.transports = [...excludeCredential.transports];
+          exist = true;
+        }
+        if (exist) {
+          request.publicKey.excludeCredentials.push(credentials);
+        }
+      }
+      if(this.reqHints.length > 0) {
+        request.publicKey.hints = [...this.reqHints];
+      }
+      if(this.reqExtensions?.trim()) {
+        request.publicKey.extensions = parseJsonObject("extensions", this.reqExtensions);
+      }
+      return request;
+    },
     create() {
       if (!this.reqUserName) {
         return this.inputError = true;
@@ -734,9 +744,18 @@ export default {
       this.errorType = "";
       this.errorMessage = "";
       this.createResponse = {};
+      this.clearDownload();
+
+      let builtRequest;
+      try {
+        builtRequest = this.buildCreateRequest();
+      } catch (err) {
+        this.errorType = err.name;
+        this.errorMessage = err.message;
+        return;
+      }
 
       // call webauthn api
-      const builtRequest = this.buildCreateRequest;
       this.createdRequestJson = JSON.stringify(builtRequest, null, 2);
 
       navigator.credentials
@@ -749,9 +768,6 @@ export default {
           } else {
             this.createResponse.response.getTransports = "getTransports() is undefined";
           }
-          if (this.isUrlAvailable) {
-            URL.revokeObjectURL(this.url);
-          }
           const blob = new Blob([this.fromCreateResponseJson], { type: 'application/json' });
           this.url = URL.createObjectURL(blob);
           if (this.provideInfo) {
@@ -762,11 +778,14 @@ export default {
           console.log("Create Error", err);
           this.errorType = err.name;
           this.errorMessage = err.message;
-          if (this.isUrlAvailable) {
-            URL.revokeObjectURL(this.url);
-            this.url = "#"
-          }
+          this.clearDownload();
         });
+    },
+    clearDownload() {
+      if (this.isUrlAvailable) {
+        URL.revokeObjectURL(this.url);
+        this.url = "#";
+      }
     },
     generateRandomUserId() {
       this.reqUserId = require("crypto")

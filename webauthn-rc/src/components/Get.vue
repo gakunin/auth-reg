@@ -1,7 +1,7 @@
 <template>
   <div class="container is-size-9">
     <div class="mt-3 mb-5">
-      <label>※「認証」ボタンをクリックするとことでWebAuthnにおける認証レスポンスを確認できます。</label>
+      <label>※「認証」ボタンをクリックすることでWebAuthnにおける認証レスポンスを確認できます。</label>
     </div>
     <div class="rows">
       <div class="row">
@@ -37,11 +37,11 @@
                 />
               </div>
             </div>
-            <label class="label is-small">allowCredenials[]</label>
+            <label class="label is-small">allowCredentials[]</label>
             <div
               class="field box"
-              v-for="allowCredential in reqAllowCredentials"
-              v-bind:key="allowCredential.alg"
+              v-for="(allowCredential, index) in reqAllowCredentials"
+              v-bind:key="index"
             >
               <div class="columns">
                 <div class="column">
@@ -159,7 +159,7 @@
                       class="input is-small"
                       type="text"
                       placeholder="challenge"
-                      v-model="challengeForView"
+                      v-model="reqChallenge"
                     />
                   </div>
                 </div>
@@ -215,7 +215,7 @@
                 </div>
                 <div class="column">
                 <b-field>
-                    <b-switch v-model="isConditionalUIEnabled" @click="conditionalUI()">
+                    <b-switch v-model="isConditionalUIEnabled">
                         Conditional UI
                     </b-switch>
                 </b-field>
@@ -263,6 +263,7 @@
 <script>
 import Config from '@/config.js';
 import Dialog from './Dialog.vue';
+import { parseHex, parseInteger } from '@/validate.js';
 
 const config = await Config.load();
 const defaults = config.defaults;
@@ -271,9 +272,17 @@ export default {
   components: {
     Dialog
   },
+  props: {
+    // 「認証」タブを表示中かどうか。非表示の間は Conditional UI の待機を中断する
+    active: {
+      type: Boolean,
+      default: true
+    }
+  },
   data() {
     return {
-      isExpanded: false,
+      // Conditional UI は入力欄の表示が必要なため、初期値がオンなら開いておく
+      isExpanded: defaults.get.isConditionalUIEnabled,
       errorType: "",
       errorMessage: "",
       isConditionalUIEnabled: defaults.get.isConditionalUIEnabled,
@@ -284,7 +293,6 @@ export default {
       reqUserVerification: defaults.get.userVerification,
       reqHints: defaults.get.hints,
       getResponse: {},
-      abortController: new AbortController(),
       createdRequestJson: '',
       url: "#",
       sendResponse: config.sendResponse?.enabled,
@@ -293,9 +301,6 @@ export default {
     };
   },
   computed: {
-    challengeForView: function() {
-      return this.reqChallenge.toString("hex");
-    },
     getResponseView: function() {
       // refference https://medium.com/@herrjemand/verifying-fido2-responses-4691288c8770
       let result = {};
@@ -318,7 +323,6 @@ export default {
         );
         let rpIdHash = buffer.slice(0, 32);
         buffer = buffer.slice(32);
-        result.authData = {};
         result.rpIdHash = rpIdHash.toString("hex");
 
         /* Flags */
@@ -332,8 +336,7 @@ export default {
         result.at = !!(flagsInt & 0x40);
         result.ed = !!(flagsInt & 0x80);
 
-        result.signCount =
-          (buffer[0] << 24) | (buffer[1] << 16) | (buffer[2] << 8) | buffer[3];
+        result.signCount = buffer.readUInt32BE(0);
         buffer = buffer.slice(4);
 
         if (result.ed) {
@@ -381,35 +384,25 @@ export default {
     },
     isUrlAvailable: function(){
       return this.url != "#"
+    },
+    shouldRunConditional: function() {
+      return this.active && this.isConditionalUIEnabled;
     }
   },
   watch: {
-    isConditionalUIEnabled: function(newVal /* ,oldVal */) {
-      if(newVal) {
-        // reset
-        this.errorType = "";
-        this.errorMessage = "";
-        this.getResponse = {};
-
-        // call webauthn api
-        let req = this.buildGetRequest();
-        req.mediation = 'conditional';
-        req.signal = this.abortController.signal;
-        navigator.credentials
-          .get(req)
-          .then(res => {
-            this.getResponse = res;
-          })
-          .catch(err => {
-            console.log("Get Error", err);
-            this.errorType = err.name;
-            this.errorMessage = err.message;
-          });
-      } else {
-        this.abortController.abort();
-        this.abortController = new AbortController();
+    shouldRunConditional: {
+      immediate: true,
+      handler(newVal) {
+        if (newVal) {
+          this.startConditional();
+        } else {
+          this.stopConditional();
+        }
       }
     }
+  },
+  beforeDestroy() {
+    this.stopConditional();
   },
   methods: {
     buildGetRequest() {
@@ -421,18 +414,18 @@ export default {
       request.publicKey.allowCredentials = [];
       for (let i = 0; i < this.reqAllowCredentials.length; i++) {
         let exist = false;
-        let allowCredenial = this.reqAllowCredentials[i];
+        let allowCredential = this.reqAllowCredentials[i];
         let credentials = {};
-        if (allowCredenial.id) {
-          credentials.id = Buffer.from(allowCredenial.id, "hex");
+        if (allowCredential.id) {
+          credentials.id = parseHex("allowCredentials の id", allowCredential.id);
           exist = true;
         }
-        if (allowCredenial.type) {
-          credentials.type = allowCredenial.type;
+        if (allowCredential.type) {
+          credentials.type = allowCredential.type;
           exist = true;
         }
-        if (allowCredenial.transports) {
-          credentials.transports = allowCredenial.transports;
+        if (allowCredential.transports?.length > 0) {
+          credentials.transports = allowCredential.transports;
           exist = true;
         }
         if (exist) {
@@ -445,44 +438,76 @@ export default {
       if(this.reqHints.length > 0) {
         request.publicKey.hints = this.reqHints;
       }
-      request.publicKey.timeout = this.reqTimeout;
-      request.publicKey.challenge = Buffer.from(this.reqChallenge, "hex");
+      if (this.reqTimeout !== "" && this.reqTimeout !== null) {
+        request.publicKey.timeout = parseInteger("timeout", this.reqTimeout);
+      }
+      request.publicKey.challenge = parseHex("challenge", this.reqChallenge);
       return request;
     },
-    get() {
+    async get() {
+      // 待機中の Conditional UI があると要求が競合するため、先に終わらせる
+      this.isConditionalUIEnabled = false;
+      await this.stopConditional();
+      await this.requestCredential();
+    },
+    startConditional() {
+      const controller = new AbortController();
+      const finished = this.requestCredential(controller).then(() => {
+        // 完了・失敗したら待機は終わっているので、スイッチをオフに戻す
+        if (!controller.signal.aborted) {
+          this.isConditionalUIEnabled = false;
+        }
+      });
+      this.conditional = { controller, finished };
+    },
+    async stopConditional() {
+      const conditional = this.conditional;
+      if (!conditional) {
+        return;
+      }
+      this.conditional = null;
+      conditional.controller.abort();
+      await conditional.finished;
+    },
+    // conditionalController を渡すと Conditional UI として要求する
+    async requestCredential(conditionalController) {
       // reset
       this.errorType = "";
       this.errorMessage = "";
       this.getResponse = {};
+      this.clearDownload();
 
-      // call webauthn api
-      const builtRequest = this.buildGetRequest();
-      this.createdRequestJson = JSON.stringify(builtRequest, null, 2);
+      try {
+        const builtRequest = this.buildGetRequest();
+        this.createdRequestJson = JSON.stringify(builtRequest, null, 2);
+        if (conditionalController) {
+          builtRequest.mediation = 'conditional';
+          builtRequest.signal = conditionalController.signal;
+        }
 
-      navigator.credentials
-        .get(builtRequest)
-        .then(res => {
-          this.getResponse = res;
+        // call webauthn api
+        this.getResponse = await navigator.credentials.get(builtRequest);
 
-          if (this.isUrlAvailable) {
-            URL.revokeObjectURL(this.url);
-          }
-          const blob = new Blob([this.fromGetResponseJson], { type: 'application/json' });
-          this.url = URL.createObjectURL(blob);
-          if (this.provideInfo) {
-            this.showDialog = true;
-          }
-        })
-        .catch(err => {
-          console.log("Get Error", err);
-          this.errorType = err.name;
-          this.errorMessage = err.message;
-
-          if (this.isUrlAvailable) {
-            URL.revokeObjectURL(this.url);
-            this.url = "#"
-          }
-        });
+        const blob = new Blob([this.fromGetResponseJson], { type: 'application/json' });
+        this.url = URL.createObjectURL(blob);
+        if (this.provideInfo) {
+          this.showDialog = true;
+        }
+      } catch (err) {
+        if (conditionalController?.signal.aborted) {
+          return; // 利用者の操作による中断はエラーとして扱わない
+        }
+        console.log("Get Error", err);
+        this.errorType = err.name;
+        this.errorMessage = err.message;
+        this.clearDownload();
+      }
+    },
+    clearDownload() {
+      if (this.isUrlAvailable) {
+        URL.revokeObjectURL(this.url);
+        this.url = "#";
+      }
     },
     generateChallenge() {
       this.reqChallenge = require("crypto")

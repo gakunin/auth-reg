@@ -22,7 +22,7 @@
         <Create />
       </b-tab-item>
       <b-tab-item>
-        <Get />
+        <Get :active="selectedTab === 1" />
       </b-tab-item>
     </b-tabs>
     <div class="top-description" v-if="selectedTab === null">
