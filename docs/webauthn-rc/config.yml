@@ -16,7 +16,7 @@ defaults:
         alg: -257
     authenticatorSelectionAuthenticatorAttachment: ""
     authenticatorSelectionRequireResidentKey: null
-    authenticatorSelectionResidentKey: ""
+    authenticatorSelectionResidentKey: preferred
     authenticatorSelectionUserVerification: preferred
     attestation: direct
     attestationFormats: []
