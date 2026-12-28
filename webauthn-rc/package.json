@@ -1,0 +1,32 @@
+{
+  "name": "webauthn-rc",
+  "version": "1.0.1",
+  "private": true,
+  "description": "WebAuthnレスポンスチェッカー（webauthn-viewer をもとに改変）",
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build"
+  },
+  "dependencies": {
+    "buefy": "^0.9.29",
+    "buffer": "^6.0.3",
+    "cbor": "^10.0.11",
+    "core-js": "^3.46.0",
+    "js-yaml": "^4.1.1",
+    "process": "^0.11.10",
+    "vanillacbor": "git+https://github.com/herrjemand/vanillaCBOR.git",
+    "vue": "^2.7.16"
+  },
+  "devDependencies": {
+    "@vue/cli-plugin-babel": "^5.0.9",
+    "@vue/cli-service": "^5.0.9",
+    "crypto-browserify": "^3.12.1",
+    "stream-browserify": "^3.0.0",
+    "vm-browserify": "^1.1.2",
+    "vue-template-compiler": "^2.7.16"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions"
+  ]
+}
